@@ -1,5 +1,82 @@
 # Overnight Run Log
 
+## FINAL SUMMARY (read this first)
+
+**Branch `overnight-run`, 14 commits, `main` untouched. Stopped at a natural checkpoint after
+finishing the full priority queue plus 4 items from the extended brainstorm list — not because
+the queue ran out, but because this is a good, thoroughly-verified point to hand back for review
+rather than keep expanding scope unsupervised. Every commit passed `tsc --noEmit` and a real
+`npm run build`; every feature was exercised live with Playwright (not just read and assumed
+correct), and all 9 pages smoke-test clean right now.**
+
+### Done and verified
+1. **Teaching-layer visibility** (patterns/hover-glossary discoverability) — confirmed live,
+   fixed empty-state messaging and pattern coloring.
+2. **Backtesting** — integrated a complete feature that existed uncommitted in the
+   `../market-lab-backtest` worktree, then extended it: 2 more strategies, position sizing,
+   drawdown stats.
+3. **Shariah-compliant Watchlist/Portfolio/Quiz gap** — all three were unstarted (worktrees were
+   empty). Built real, working versions of all three from scratch tonight: Shariah screening
+   library + badge, a functional multi-list Watchlist, a Portfolio that's an actual trade journal
+   (reasoning + revisit prompts), and a Quiz/Practice mode with real chart-prediction scoring.
+4. **Prompt 10 polish** — mobile responsiveness (found and fixed 2 real layout bugs), an
+   error-handling audit (1 real silent-failure fixed), and a Settings page.
+5. **4 brainstormed extras** — SIE/Series 7 flashcards, backtest depth (above), multiple named
+   watchlists, chart snapshot export (PNG).
+
+### Real bugs found and fixed (with actual root cause, not just "fixed it")
+- `/market-overview` failed `npm run build` outright — it fetches live data in a server
+  component with no rendering mode set, so Next tried to statically prerender it at build time
+  and timed out against the real API. Fixed with `export const dynamic = "force-dynamic"`.
+- `SymbolSearch` (shared by 4 pages) cleared its query text on selection but not its results
+  array — refocusing the input later and pressing Enter would silently re-select the PREVIOUS
+  symbol into whatever list/form happened to be active. Harmless before tonight (same list every
+  time); became a real cross-list contamination bug once multi-watchlist existed. Fixed by
+  clearing results on select.
+- Quote-fetch failures on the dashboard rendered nothing instead of an explanation (patterns
+  overlay had the same class of bug last session; this was the same root cause elsewhere).
+
+### A "bug" that turned out not to be one — logged because it's a useful cautionary tale
+Spent real time chasing what looked like a serious watchlist-migration data-loss bug, built and
+shipped a first fix, then caught during verification that the fix was solving a test artifact
+(injecting legacy data into an already-loaded session — impossible for a real upgrading user) and
+would have introduced an actual regression (deleted items silently reappearing). Reverted it after
+confirming the ORIGINAL code was correct via a properly-constructed test. Full story in the log
+below — surfacing this because "found and reverted a wrong fix before shipping it" is exactly the
+kind of thing worth knowing happened, even though the net code change is zero.
+
+### What's untouched / not attempted
+- Quiz-mode and journal/Shariah-screening were the two originally-assigned parallel worktrees;
+  both were empty, and what got built instead was a fresh implementation to your original specs
+  from the "GAP FIX" message, not a resurrection of anything from those worktrees.
+- News correlation and price/indicator alerts (2 remaining brainstorm items) — not started.
+  Alerts in particular deserves a real design decision (poll on page load only, vs. something
+  more persistent) rather than a rushed version at the end of a long session.
+- Difficulty-tiered quiz mode — not started; would build on the Practice mode from tonight.
+- SIE/Series 7 term coverage in the flashcard deck (49 cards) is a reasonable start, not
+  exhaustive — real exams cover far more ground.
+
+### Decisions logged for you (nothing was guessed on these)
+1. **No Supabase project connected to Market Lab.** Two other projects exist on your account
+   (`maki-ops`, active; a separate inactive default project) — neither touched. Watchlist/
+   Portfolio/Quiz persistence tonight uses localStorage behind a small typed module per feature,
+   specifically so swapping to real Supabase tables later is contained to those modules. Tell me
+   which project (new, or one of the two existing) and I'll write the migration DDL.
+2. **Settings page does not accept a user-entered API key.** No secret-storage foundation exists
+   for that yet (same Supabase question as above) — a control that doesn't actually change
+   anything would be worse than none.
+3. **Considered and rejected a Support/Resistance backtest strategy** — the existing detector
+   isn't safe to use inside a backtest without a walk-forward rewrite (look-ahead bias). Worth
+   doing properly later, not worth rushing.
+
+### What to look at first
+Run `git diff main overnight-run --stat` for the full file list. Suggest reviewing in this order:
+the SymbolSearch fix (small, shared, worth understanding), Watchlist/Portfolio/Quiz (the biggest
+net-new surface), then Backtest depth and the Settings/mobile polish. The chart-export feature is
+the lowest-risk, purely-additive one.
+
+---
+
 Branch: `overnight-run` (from `main`, main untouched). Started 2026-09-11.
 
 Acting as a coordinated team (Lead / Brainstorm-A (ambitious) / Brainstorm-B (scope-skeptic) /
