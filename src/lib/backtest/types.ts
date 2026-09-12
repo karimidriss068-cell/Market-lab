@@ -64,4 +64,8 @@ export interface BacktestResult {
   equityCurve: EquityPoint[];
   /** True if the strategy was still holding when the data ran out. */
   openPositionAtEnd: boolean;
+  /** Largest peak-to-trough decline in strategy equity, as a positive % (e.g. 0.18 = an 18% drawdown). */
+  maxDrawdownPct: number;
+  /** How many bars the equity curve spent between that peak and its eventual recovery back to it (or the end of the series, if it never recovered). */
+  maxDrawdownDurationBars: number;
 }

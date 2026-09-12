@@ -4,13 +4,63 @@ import type { BacktestResult, EquityPoint, Strategy, Trade } from "./types";
 export interface BacktestOptions {
   /** Starting account value. Only scales the numbers — returns are unaffected. */
   initialCapital?: number;
+  /**
+   * Fraction of available cash committed on each buy signal (0-1). The rest
+   * stays uninvested cash (not compounded, not lent out) — a simple stand-in
+   * for "don't bet the whole account on one setup," not a real sizing model
+   * (no volatility targeting, no per-trade risk-of-capital calc).
+   */
+  positionSizePct?: number;
+}
+
+/** Largest peak-to-trough decline in an equity series, and how long it took to recover (or "never", if it didn't). */
+function computeDrawdown(equityCurve: EquityPoint[]): {
+  maxDrawdownPct: number;
+  maxDrawdownDurationBars: number;
+} {
+  let peak = -Infinity;
+  let peakIndex = 0;
+  let maxDrawdownPct = 0;
+  let maxDrawdownDurationBars = 0;
+  let worstPeakIndex = 0;
+  let worstTroughIndex = 0;
+
+  for (let i = 0; i < equityCurve.length; i++) {
+    const value = equityCurve[i].strategy;
+    if (value > peak) {
+      peak = value;
+      peakIndex = i;
+    }
+    const drawdown = peak > 0 ? (peak - value) / peak : 0;
+    if (drawdown > maxDrawdownPct) {
+      maxDrawdownPct = drawdown;
+      worstPeakIndex = peakIndex;
+      worstTroughIndex = i;
+    }
+  }
+
+  // Duration = peak to the first bar the equity curve gets back to that
+  // peak value, or to the end of the series if it never fully recovers.
+  if (maxDrawdownPct > 0) {
+    const peakValue = equityCurve[worstPeakIndex].strategy;
+    let recoveryIndex = equityCurve.length - 1;
+    for (let i = worstTroughIndex; i < equityCurve.length; i++) {
+      if (equityCurve[i].strategy >= peakValue) {
+        recoveryIndex = i;
+        break;
+      }
+    }
+    maxDrawdownDurationBars = recoveryIndex - worstPeakIndex;
+  }
+
+  return { maxDrawdownPct, maxDrawdownDurationBars };
 }
 
 /**
- * A deliberately simple long-only simulator: fully in cash or fully in the
- * asset, no leverage, no fees/slippage, fills at each bar's close. Enough
- * to compare a rule against buy-and-hold on the same bars; not a substitute
- * for a real execution model.
+ * A deliberately simple long-only simulator: fully in cash or (up to
+ * positionSizePct) in the asset, no leverage, no fees/slippage, fills at
+ * each bar's close. Enough to compare a rule against buy-and-hold on the
+ * same bars; not a substitute for a real execution model.
  */
 export function runBacktest(
   bars: Bar[],
@@ -19,6 +69,7 @@ export function runBacktest(
   options: BacktestOptions = {}
 ): BacktestResult {
   const initialCapital = options.initialCapital ?? 10_000;
+  const positionSizePct = Math.min(1, Math.max(0, options.positionSizePct ?? 1));
 
   if (bars.length === 0) {
     return {
@@ -33,6 +84,8 @@ export function runBacktest(
       trades: [],
       equityCurve: [],
       openPositionAtEnd: false,
+      maxDrawdownPct: 0,
+      maxDrawdownDurationBars: 0,
     };
   }
 
@@ -53,13 +106,14 @@ export function runBacktest(
     const signal = signals[i];
 
     if (signal === "buy" && !inPosition && price > 0) {
-      shares = cash / price;
-      cash = 0;
+      const cashCommitted = cash * positionSizePct;
+      shares = cashCommitted / price;
+      cash -= cashCommitted;
       inPosition = true;
       entryPrice = price;
       entryTime = bars[i].time;
     } else if (signal === "sell" && inPosition) {
-      cash = shares * price;
+      cash += shares * price;
       trades.push({
         entryTime,
         entryPrice,
@@ -83,6 +137,7 @@ export function runBacktest(
   const finalEquity = equityCurve[equityCurve.length - 1].strategy;
   const wins = trades.filter((t) => t.returnPct > 0).length;
   const losses = trades.filter((t) => t.returnPct <= 0).length;
+  const { maxDrawdownPct, maxDrawdownDurationBars } = computeDrawdown(equityCurve);
 
   return {
     initialCapital,
@@ -96,5 +151,7 @@ export function runBacktest(
     trades,
     equityCurve,
     openPositionAtEnd: inPosition,
+    maxDrawdownPct,
+    maxDrawdownDurationBars,
   };
 }

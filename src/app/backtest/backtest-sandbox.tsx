@@ -43,6 +43,7 @@ export function BacktestSandbox() {
   const [paramValues, setParamValues] = useState<Record<string, number>>(
     defaultParams(STRATEGIES[0])
   );
+  const [positionSizePct, setPositionSizePct] = useState(100);
   const [run, setRun] = useState<RunState>({ status: "idle" });
 
   const strategy = useMemo(
@@ -67,7 +68,9 @@ export function BacktestSandbox() {
       const bars = body.bars as Bar[];
       if (bars.length === 0) throw new Error("No historical data for this symbol / range.");
 
-      const result = runBacktest(bars, strategy, paramValues);
+      const result = runBacktest(bars, strategy, paramValues, {
+        positionSizePct: positionSizePct / 100,
+      });
       setRun({ status: "ready", result, symbol: selected.symbol, barCount: bars.length });
     } catch (err) {
       setRun({
@@ -166,7 +169,26 @@ export function BacktestSandbox() {
                 />
               </label>
             ))}
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted">
+                Position size %
+              </span>
+              <input
+                type="number"
+                value={positionSizePct}
+                min={1}
+                max={100}
+                step={1}
+                onChange={(e) => setPositionSizePct(Number(e.target.value))}
+                className="w-28 rounded-md border border-white/15 bg-panel px-2.5 py-1.5 font-mono text-sm text-ink outline-none focus:border-white/40"
+              />
+            </label>
           </div>
+          <p className="mt-2 text-xs text-muted">
+            % of available cash committed on each buy signal — the rest stays uninvested. Below
+            100%, the strategy is deliberately not betting the whole account on one setup; it
+            isn&apos;t a real volatility-based sizing model.
+          </p>
         </div>
 
         <button
@@ -220,6 +242,15 @@ function Results({
       value: result.numTrades === 0 ? "—" : `${(result.winRate * 100).toFixed(0)}%`,
     },
     { label: "Wins / losses", value: `${result.wins} / ${result.losses}` },
+    {
+      label: "Max drawdown",
+      value: `-${(result.maxDrawdownPct * 100).toFixed(1)}%`,
+      tone: result.maxDrawdownPct > 0 ? "loss" : undefined,
+    },
+    {
+      label: "Drawdown length",
+      value: result.maxDrawdownPct === 0 ? "—" : `${result.maxDrawdownDurationBars} bars`,
+    },
   ];
 
   return (
@@ -247,8 +278,16 @@ function Results({
           ))}
         </div>
 
-        {result.openPositionAtEnd && (
+        {result.maxDrawdownPct > 0 && (
           <p className="mt-4 text-xs text-muted">
+            Max drawdown is the largest peak-to-trough decline in strategy equity — a bigger
+            drawdown means a harder period to have stayed invested through, even if the total
+            return looks fine. Drawdown length is how many bars it took to get back to that prior
+            peak (or the whole remaining period, if it never did).
+          </p>
+        )}
+        {result.openPositionAtEnd && (
+          <p className="mt-2 text-xs text-muted">
             Still holding at the end of the period — the strategy return includes that open
             position marked to the last close, and it is not counted as a completed trade.
           </p>
