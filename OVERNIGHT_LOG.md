@@ -66,13 +66,53 @@ revisit panel renders, quiz round reveals real future data and scores signals co
 persist across rounds. Zero console errors in any of them. Each has its own passing
 `npm run build`.
 
-**Repeated bug across all three new pages, same root cause each time**: adding new route files
-while the dev server was already running left the browser holding stale JS chunk references —
-manifested as silent no-ops (click handlers not firing) and 404s on `_next/static/chunks/*`, not
-a component-level bug. Root cause confirmed by ruling out the code (tsc clean, no error in the
-component) and fixing it the same way each time: kill the dev server, delete `.next`, restart
-clean. Not an application bug, but worth knowing if this resurfaces later in a real dev session —
-it's a hot-reload artifact of adding files, not editing existing ones.
+**Repeated dev-server flakiness across the night, same root cause, corrected understanding**:
+originally logged this as a "hot-reload adding new files" artifact. During the consistency pass,
+traced the actual cause: this session runs `npm run build` (a production build, which deletes and
+regenerates `.next`) as the pre-commit gate WHILE `next dev` is still running against that same
+`.next` directory for live QA. The dev server's module cache gets corrupted mid-flight
+(`MODULE_NOT_FOUND` on webpack runtime chunks), which is what actually caused the silent no-ops
+and 404s blamed on hot-reload earlier — `/settings` briefly 500'd this same way right after this
+pass's build step. Fix each time has been the same either way (kill dev server, `rm -rf .next`,
+restart), so no prior verification was invalidated, but noting the real cause for anyone touching
+this project's dev workflow: don't run `next build` and `next dev` against the same `.next`
+concurrently. A cleaner setup would point the build at a separate output dir, but that's a
+build-tooling change outside tonight's scope — leaving it as a known workflow footgun, not fixing
+`next.config.mjs` speculatively.
+
+## Prompt 10 polish — done
+- **Mobile responsiveness**: found two real bugs by actually rendering at 375px (not by reading
+  CSS and assuming): the sidebar had zero responsive behavior (ate ~60% of a phone screen,
+  fixed), and five different button-row groups (Interval, Range, Shariah filter) put every
+  button in a single non-wrapping flex row nested inside a wrapping parent — so on a narrow
+  screen the *group* wrapped but individual buttons within a group overflowed and were
+  completely unreachable (2H/4H/1W/1M and half the Range options, specifically). Fixed both;
+  re-verified every page at 375px after the fix, confirmed every control is now reachable.
+- **Error handling**: audited every swallowed `.catch()` across the client. Found one real gap
+  (quote-fetch failure rendered nothing — chart could still work, but the price/change line just
+  vanished with no explanation) and fixed it. The other swallowed catches (search-as-you-type,
+  multi-provider symbol search) are deliberate fail-soft UX, not bugs — left alone.
+- **Loading states**: already present everywhere data loads (dashboard, market-overview, backtest,
+  watchlist, portfolio, quiz) from earlier work this session and the original codebase — no gaps
+  found on this pass.
+- **Settings page**: built at `/settings`. Shows real config status (Twelve Data / Supabase, via
+  a server-side status check that never exposes the actual key values), the free-tier rate limits,
+  and where local data lives. Deliberately does NOT add a client-side "enter your API key" field —
+  logged as a decision, since that needs a real secret-storage foundation (same Supabase question
+  from the gap-fix section) that doesn't exist yet; a fake or insecure control would be worse than
+  none.
+
+## Consistency pass (after ~9 commits)
+- `tsc --noEmit`: clean. `next lint`: clean, zero warnings.
+- Grepped for TODO/FIXME/XXX across `src`: none — nothing left half-done and forgotten.
+- Smoke-tested all 8 pages fresh (dashboard, market-overview, backtest, watchlist, portfolio,
+  learn, learn/practice, settings): all 200 after a clean dev-server restart (see the corrected
+  root-cause note below — settings had briefly 500'd from the build/dev collision, not from
+  anything actually wrong with the page).
+- Naming/patterns spot-checked across the new modules (shariah/watchlist/portfolio/quiz): all
+  follow the same shape (`types.ts` + `index.ts` with the public surface, `"use client"` at the
+  top of anything touching localStorage), consistent with how `patterns/` and `indicators/` are
+  already organized in this codebase.
 
 ## Log
 
