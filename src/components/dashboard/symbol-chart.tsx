@@ -201,6 +201,12 @@ export function SymbolChart() {
 
       <div className="mt-6 border-t border-white/10 pt-6">
         {quoteState.status === "ready" && <PriceTicker quote={quoteState.quote} />}
+        {quoteState.status === "error" && (
+          <p className="text-xs text-muted">
+            Couldn&apos;t load a live quote for {selected.symbol} — the chart below may still work
+            off historical data.
+          </p>
+        )}
 
         <div className="mt-4">
           {barsState.status === "loading" && (
