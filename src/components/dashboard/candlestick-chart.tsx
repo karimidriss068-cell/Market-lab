@@ -45,6 +45,7 @@ export function CandlestickChart({
   indicators,
   patterns,
   onPatternClick,
+  onChartApi,
 }: {
   bars: Bar[];
   /** Show time-of-day on the axis/crosshair — on for intraday intervals, off for daily+. */
@@ -53,6 +54,8 @@ export function CandlestickChart({
   patterns: PatternSettings;
   /** Fired when the user clicks a rendered pattern annotation (price line, marker, or trendline). */
   onPatternClick?: (pattern: DetectedPattern) => void;
+  /** Hands the parent the live chart instance (e.g. for takeScreenshot()) — null on teardown. */
+  onChartApi?: (chart: ReturnType<typeof createChart> | null) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +66,11 @@ export function CandlestickChart({
   useEffect(() => {
     onPatternClickRef.current = onPatternClick;
   }, [onPatternClick]);
+
+  const onChartApiRef = useRef(onChartApi);
+  useEffect(() => {
+    onChartApiRef.current = onChartApi;
+  }, [onChartApi]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -94,6 +102,8 @@ export function CandlestickChart({
         horzLine: { color: "rgba(255, 255, 255, 0.35)", labelBackgroundColor: "#0F1A2E" },
       },
     });
+
+    onChartApiRef.current?.(chart);
 
     // --- Price pane (0): candles + moving-average overlays ---
 
@@ -374,6 +384,7 @@ export function CandlestickChart({
     return () => {
       window.removeEventListener("resize", handleResize);
       chart.unsubscribeClick(handleClick);
+      onChartApiRef.current?.(null);
       chart.remove();
     };
   }, [bars, timeVisible, indicators, patterns]);

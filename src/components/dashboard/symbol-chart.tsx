@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { IChartApi } from "lightweight-charts";
 import { CandlestickChart } from "./candlestick-chart";
+import { exportChartSnapshot } from "@/lib/chartSnapshot";
 import { PriceTicker } from "./price-ticker";
 import { SymbolSearch } from "./symbol-search";
 import { IndicatorToggles } from "./indicator-toggles";
@@ -48,6 +50,7 @@ export function SymbolChart() {
   const [selectedPattern, setSelectedPattern] = useState<DetectedPattern | null>(null);
   const [barsState, setBarsState] = useState<BarsState>({ status: "loading" });
   const [quoteState, setQuoteState] = useState<QuoteState>({ status: "loading" });
+  const chartApiRef = useRef<IChartApi | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -138,6 +141,19 @@ export function SymbolChart() {
     return lines;
   }, [barsState, patterns]);
 
+  function handleExport() {
+    const chart = chartApiRef.current;
+    if (!chart || quoteState.status !== "ready") return;
+    const { quote } = quoteState;
+    const isUp = quote.change >= 0;
+    exportChartSnapshot(chart.takeScreenshot(), {
+      title: `${quote.symbol} — ${quote.price.toFixed(2)}`,
+      subtitle: `${isUp ? "+" : ""}${quote.change.toFixed(2)} (${isUp ? "+" : ""}${quote.changePercent.toFixed(2)}%)  ·  ${interval} / ${range}`,
+      caption: patternSummary.length > 0 ? patternSummary.join("  ·  ") : undefined,
+      filename: `market-lab-${quote.symbol}-${new Date().toISOString().slice(0, 10)}.png`,
+    });
+  }
+
   return (
     <Panel className="p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -227,9 +243,23 @@ export function SymbolChart() {
               indicators={indicators}
               patterns={patterns}
               onPatternClick={setSelectedPattern}
+              onChartApi={(api) => {
+                chartApiRef.current = api;
+              }}
             />
           )}
         </div>
+
+        {barsState.status === "ready" && barsState.bars.length > 0 && (
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={quoteState.status !== "ready"}
+            className="mt-3 rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink disabled:opacity-40"
+          >
+            Export chart as image
+          </button>
+        )}
       </div>
 
       <PatternPanel pattern={selectedPattern} onClose={() => setSelectedPattern(null)} />
