@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/watchlist", label: "Watchlist" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/learn", label: "Learn" },
+  { href: "/settings", label: "Settings" },
 ] as const;
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
