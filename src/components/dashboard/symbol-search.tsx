@@ -70,6 +70,14 @@ export function SymbolSearch({
     onSelect({ symbol: result.symbol, assetType: result.assetType });
     setQuery(result.symbol);
     setOpen(false);
+    // Clear the stale result list, not just close the dropdown — otherwise
+    // refocusing this input later (e.g. clicking back into it) reopens the
+    // dropdown via onFocus with the PREVIOUS search's results still in it,
+    // and pressing Enter at that point silently re-fires onSelect for
+    // whatever was previously chosen instead of doing nothing. Found via
+    // testing the multi-watchlist feature: it re-added an already-selected
+    // symbol into whichever list happened to be active by then.
+    setResults([]);
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {

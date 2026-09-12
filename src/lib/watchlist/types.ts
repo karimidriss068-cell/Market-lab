@@ -5,3 +5,10 @@ export interface WatchlistItem {
   assetType: AssetType;
   addedAt: number; // unix ms
 }
+
+export interface WatchlistList {
+  id: string;
+  name: string;
+  items: WatchlistItem[];
+  createdAt: number;
+}

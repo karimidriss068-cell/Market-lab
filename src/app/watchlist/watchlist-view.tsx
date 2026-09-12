@@ -5,8 +5,17 @@ import { Panel } from "@/components/ui/panel";
 import { SymbolSearch } from "@/components/dashboard/symbol-search";
 import { ShariahBadge } from "@/components/shariah/shariah-badge";
 import { hasShariahReference, getShariahScreen } from "@/lib/shariah";
-import { addToWatchlist, readWatchlist, removeFromWatchlist } from "@/lib/watchlist";
-import type { WatchlistItem } from "@/lib/watchlist";
+import {
+  addToList,
+  createList,
+  deleteList,
+  getActiveListId,
+  readLists,
+  removeFromList,
+  renameList,
+  setActiveListId,
+} from "@/lib/watchlist";
+import type { WatchlistList } from "@/lib/watchlist";
 import type { SimpleQuote } from "@/lib/marketOverview";
 
 type QuotesState =
@@ -18,19 +27,31 @@ type QuotesState =
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 
 export function WatchlistView() {
-  const [items, setItems] = useState<WatchlistItem[]>([]);
+  const [lists, setLists] = useState<WatchlistList[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [quotes, setQuotes] = useState<QuotesState>({ status: "idle" });
   const [shariahFilter, setShariahFilter] = useState<"all" | "compliant" | "hide_non_compliant">(
     "all"
   );
   const [hydrated, setHydrated] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [renameValue, setRenameValue] = useState("");
+  const [addingList, setAddingList] = useState(false);
+  const [newListName, setNewListName] = useState("");
 
   // Read localStorage after mount only — server-rendered HTML can't know
-  // the client's stored list, and reading it during render would mismatch.
+  // the client's stored lists, and reading it during render would mismatch.
   useEffect(() => {
-    setItems(readWatchlist());
+    const loaded = readLists();
+    setLists(loaded);
+    const storedActive = getActiveListId();
+    const active = loaded.find((l) => l.id === storedActive) ?? loaded[0];
+    setActiveId(active?.id ?? null);
     setHydrated(true);
   }, []);
+
+  const activeList = lists.find((l) => l.id === activeId) ?? lists[0] ?? null;
+  const items = activeList?.items ?? [];
 
   useEffect(() => {
     if (!hydrated || items.length === 0) {
@@ -69,14 +90,51 @@ export function WatchlistView() {
     // items.length + a stable join, not the items array reference, so
     // re-adding after a remove doesn't skip a refetch due to a stale closure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, items.map((i) => i.symbol).join(",")]);
+  }, [hydrated, activeId, items.map((i) => i.symbol).join(",")]);
+
+  function switchList(id: string) {
+    // Re-read from storage rather than trusting in-memory `lists` — cheap
+    // insurance against the render ever showing a stale item count for a
+    // list that isn't the one just edited.
+    setLists(readLists());
+    setActiveId(id);
+    setActiveListId(id);
+    setRenaming(false);
+  }
 
   function handleAdd(result: { symbol: string; assetType: (typeof items)[number]["assetType"] }) {
-    setItems(addToWatchlist(result));
+    if (!activeList) return;
+    setLists(addToList(activeList.id, result));
   }
 
   function handleRemove(symbol: string) {
-    setItems(removeFromWatchlist(symbol));
+    if (!activeList) return;
+    setLists(removeFromList(activeList.id, symbol));
+  }
+
+  function handleCreateList() {
+    const name = newListName.trim();
+    if (!name) return;
+    const next = createList(name);
+    setLists(next);
+    const created = next[next.length - 1];
+    switchList(created.id);
+    setNewListName("");
+    setAddingList(false);
+  }
+
+  function handleRename() {
+    if (!activeList) return;
+    const name = renameValue.trim();
+    if (name) setLists(renameList(activeList.id, name));
+    setRenaming(false);
+  }
+
+  function handleDelete() {
+    if (!activeList || lists.length <= 1) return;
+    const next = deleteList(activeList.id);
+    setLists(next);
+    switchList(next[0].id);
   }
 
   const visibleItems = items.filter((item) => {
@@ -90,8 +148,90 @@ export function WatchlistView() {
   return (
     <div className="space-y-6">
       <Panel className="p-6">
-        <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-          Add a symbol
+        <div className="flex flex-wrap items-center gap-1.5">
+          {lists.map((list) => (
+            <button
+              key={list.id}
+              type="button"
+              onClick={() => switchList(list.id)}
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                activeId === list.id
+                  ? "bg-white text-base"
+                  : "text-muted hover:bg-white/10 hover:text-ink"
+              }`}
+            >
+              {list.name} <span className="text-xs opacity-60">({list.items.length})</span>
+            </button>
+          ))}
+
+          {addingList ? (
+            <span className="flex items-center gap-1">
+              <input
+                autoFocus
+                type="text"
+                value={newListName}
+                onChange={(e) => setNewListName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
+                placeholder="List name"
+                className="w-32 rounded-md border border-white/15 bg-panel px-2 py-1 text-sm text-ink outline-none focus:border-white/40"
+              />
+              <button
+                type="button"
+                onClick={handleCreateList}
+                className="rounded-md px-2 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
+              >
+                Add
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAddingList(true)}
+              className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-white/10 hover:text-ink"
+            >
+              + New list
+            </button>
+          )}
+        </div>
+
+        {activeList && (
+          <div className="mt-3 flex items-center gap-2 border-t border-white/5 pt-3">
+            {renaming ? (
+              <>
+                <input
+                  autoFocus
+                  type="text"
+                  value={renameValue}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleRename()}
+                  className="w-40 rounded-md border border-white/15 bg-panel px-2 py-1 text-xs text-ink outline-none focus:border-white/40"
+                />
+                <button type="button" onClick={handleRename} className="text-xs text-muted hover:text-ink">
+                  Save
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setRenaming(true);
+                  setRenameValue(activeList.name);
+                }}
+                className="text-xs text-muted hover:text-ink"
+              >
+                Rename &quot;{activeList.name}&quot;
+              </button>
+            )}
+            {lists.length > 1 && (
+              <button type="button" onClick={handleDelete} className="text-xs text-muted hover:text-loss">
+                Delete this list
+              </button>
+            )}
+          </div>
+        )}
+
+        <span className="mb-1.5 mt-4 block text-xs font-medium uppercase tracking-wide text-muted">
+          Add a symbol to &quot;{activeList?.name}&quot;
         </span>
         <SymbolSearch initialLabel="" onSelect={handleAdd} />
       </Panel>
@@ -99,7 +239,7 @@ export function WatchlistView() {
       {hydrated && items.length === 0 && (
         <Panel className="p-6">
           <p className="text-sm text-muted">
-            Your watchlist is empty — search for a symbol above to add it. Saved locally in this
+            This list is empty — search for a symbol above to add it. Saved locally in this
             browser, not synced across devices yet.
           </p>
         </Panel>

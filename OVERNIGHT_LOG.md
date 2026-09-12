@@ -114,6 +114,15 @@ build-tooling change outside tonight's scope — leaving it as a known workflow 
   top of anything touching localStorage), consistent with how `patterns/` and `indicators/` are
   already organized in this codebase.
 
+## Extended brainstorm list — items built so far
+1. **SIE/Series 7 flashcards** (`/learn/flashcards`) — done, see commit above.
+2. **Backtesting depth** (2 more strategies, position sizing, drawdown stats) — done, see commit
+   above. Brainstorm note: considered a third strategy (Support/Resistance Bounce reusing the
+   existing detector) and rejected it — `detectSupportResistance` clusters pivots over the whole
+   bar array, so using it inside a backtest would bake in look-ahead bias unless recomputed
+   walk-forward per bar, which is a bigger lift than tonight's scope. Logged as a real idea for
+   later, not silently dropped.
+
 ## Log
 
 ### [Lead] Item 1 done — teaching-layer visibility (commit 7a02ac6)
