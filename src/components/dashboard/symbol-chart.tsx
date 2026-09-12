@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CandlestickChart } from "./candlestick-chart";
 import { PriceTicker } from "./price-ticker";
 import { SymbolSearch } from "./symbol-search";
@@ -19,7 +19,14 @@ import type { AssetType } from "@/lib/marketdata/assetTypes";
 import type { Bar } from "@/lib/marketdata/types";
 import type { Quote } from "@/lib/marketdata/provider";
 import { DEFAULT_INDICATOR_SETTINGS, type IndicatorSettings } from "@/lib/indicators";
-import { DEFAULT_PATTERN_SETTINGS, type PatternSettings, type DetectedPattern } from "@/lib/patterns";
+import {
+  DEFAULT_PATTERN_SETTINGS,
+  detectSupportResistance,
+  detectCrossovers,
+  detectTrendlineBreaks,
+  type PatternSettings,
+  type DetectedPattern,
+} from "@/lib/patterns";
 
 type BarsState =
   | { status: "loading" }
@@ -94,6 +101,43 @@ export function SymbolChart() {
     };
   }, [selected]);
 
+  // Tells the user, per active pattern toggle, whether anything was found in
+  // the current window — an empty overlay is otherwise indistinguishable
+  // from a broken one. Also doubles as the discoverability hint for the
+  // click-to-open reliability panel, since the annotations themselves carry
+  // no "click me" affordance on the canvas.
+  const patternSummary = useMemo(() => {
+    if (barsState.status !== "ready" || barsState.bars.length === 0) return [];
+    const bars = barsState.bars;
+    const lines: string[] = [];
+
+    if (patterns.supportResistance) {
+      const n = detectSupportResistance(bars).length;
+      lines.push(
+        n > 0
+          ? `${n} support/resistance level${n === 1 ? "" : "s"} found — click a dashed line for details.`
+          : "No support/resistance levels found in this range."
+      );
+    }
+    if (patterns.crossovers) {
+      const n = detectCrossovers(bars).length;
+      lines.push(
+        n > 0
+          ? `${n} moving-average cross${n === 1 ? "" : "es"} found — click a marker for details.`
+          : "No golden/death cross in this range (needs both the 50- and 200-period SMA to be available, and to actually cross)."
+      );
+    }
+    if (patterns.trendlines) {
+      const n = detectTrendlineBreaks(bars).length;
+      lines.push(
+        n > 0
+          ? `${n} trendline break${n === 1 ? "" : "s"} found — click a marker or line for details.`
+          : "No trendline break in this range yet."
+      );
+    }
+    return lines;
+  }, [barsState, patterns]);
+
   return (
     <Panel className="p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -150,6 +194,10 @@ export function SymbolChart() {
         />
         <PatternToggles value={patterns} onChange={setPatterns} />
       </div>
+
+      {patternSummary.length > 0 && (
+        <p className="mt-2 text-xs text-muted">{patternSummary.join("  ·  ")}</p>
+      )}
 
       <div className="mt-6 border-t border-white/10 pt-6">
         {quoteState.status === "ready" && <PriceTicker quote={quoteState.quote} />}
