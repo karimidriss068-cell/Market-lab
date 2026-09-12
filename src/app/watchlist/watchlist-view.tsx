@@ -111,7 +111,7 @@ export function WatchlistView() {
             <h2 className="font-serif text-lg text-ink">
               {items.length} symbol{items.length === 1 ? "" : "s"}
             </h2>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted">
                 Shariah filter
               </span>

@@ -145,7 +145,7 @@ export function SymbolChart() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted">
             Interval
           </span>
@@ -165,7 +165,7 @@ export function SymbolChart() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted">
             Range
           </span>
