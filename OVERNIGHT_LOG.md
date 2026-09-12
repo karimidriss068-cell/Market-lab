@@ -42,6 +42,38 @@ find-and-replace inside those modules, not a rewrite of the UI. **Decision for t
 you want a new Supabase project for Market Lab, or should this reuse one of the two existing ones?
 Once you tell me, I can write the migration DDL and swap the storage layer.
 
+## Gap fix built (commits: shariah lib, watchlist, portfolio, quiz — see git log)
+
+- **Shariah screening**: static reference data for ~22 well-known symbols (no live fundamentals
+  API on the free tier — logged as out of scope for a paid tier decision). Badge + filter wired
+  into both Watchlist and Portfolio.
+- **Watchlist**: was a stub, now fully real — add/remove, live batched quotes through the
+  existing paced fetcher (extended, not duplicated), Shariah filter.
+- **Portfolio / trade journal**: was a stub, now fully real — open/close positions with a
+  required-in-spirit reasoning field, live P&L, and the revisit prompt on both closed positions
+  and open positions held 90+ days, surfacing the original reasoning next to the outcome.
+- **Quiz / Practice mode**: new `/learn/practice` page. Random symbol (reusing the existing
+  BREADTH_SAMPLE curated list) + random 5Y window, cut off 12 bars early, reuses the dashboard's
+  own CandlestickChart/IndicatorToggles/PatternToggles so it looks and behaves like the rest of
+  the app rather than a bolted-on separate UI. Predict direction + pick signals, reveal extends
+  the chart with the real future bars and scores each selected signal against a documented
+  textbook heuristic (see `src/lib/quiz/evaluate.ts`). Stats (attempts, accuracy, per-signal hit
+  rate) persist across rounds.
+
+All four verified live via Playwright end-to-end (not just typechecked): watchlist quote actually
+resolves through the paced fetcher, portfolio position opens/closes with real prices and the
+revisit panel renders, quiz round reveals real future data and scores signals correctly, stats
+persist across rounds. Zero console errors in any of them. Each has its own passing
+`npm run build`.
+
+**Repeated bug across all three new pages, same root cause each time**: adding new route files
+while the dev server was already running left the browser holding stale JS chunk references —
+manifested as silent no-ops (click handlers not firing) and 404s on `_next/static/chunks/*`, not
+a component-level bug. Root cause confirmed by ruling out the code (tsc clean, no error in the
+component) and fixing it the same way each time: kill the dev server, delete `.next`, restart
+clean. Not an application bug, but worth knowing if this resurfaces later in a real dev session —
+it's a hot-reload artifact of adding files, not editing existing ones.
+
 ## Log
 
 ### [Lead] Item 1 done — teaching-layer visibility (commit 7a02ac6)
