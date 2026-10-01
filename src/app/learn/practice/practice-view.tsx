@@ -127,13 +127,13 @@ export function PracticeView() {
       )}
 
       {round.status === "loading" && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <p className="text-sm text-muted">Loading a random chart…</p>
         </Panel>
       )}
 
       {round.status === "error" && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <p className="text-sm text-loss">{round.message}</p>
           <button
             type="button"
@@ -147,7 +147,7 @@ export function PracticeView() {
 
       {(round.status === "question" || round.status === "revealed") && (
         <>
-          <Panel className="p-6">
+          <Panel className="p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-serif text-lg text-ink">
                 What happens next? <span className="text-muted">({round.visible.length} bars shown)</span>
@@ -168,7 +168,7 @@ export function PracticeView() {
           </Panel>
 
           {round.status === "question" && (
-            <Panel className="p-6">
+            <Panel className="p-4 sm:p-6">
               <span className="mb-2 block text-xs font-medium uppercase tracking-wide text-muted">
                 Your prediction
               </span>
@@ -221,7 +221,7 @@ export function PracticeView() {
           )}
 
           {round.status === "revealed" && (
-            <Panel className="p-6">
+            <Panel className="p-4 sm:p-6">
               <div className="flex items-baseline gap-3">
                 <h2 className="font-serif text-lg text-ink">
                   Actual: <span className="capitalize">{round.actual}</span>

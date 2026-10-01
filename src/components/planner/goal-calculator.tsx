@@ -57,7 +57,7 @@ export function GoalCalculator() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Goal-planning calculator</h2>
         <Disclaimer className="mt-3">
           This is compound-growth arithmetic on assumptions you choose — not a prediction of what any
@@ -104,7 +104,7 @@ export function GoalCalculator() {
       </Panel>
 
       {model && (
-        <Panel className="p-6" >
+        <Panel className="p-4 sm:p-6" >
           <div className="grid gap-6 sm:grid-cols-3" data-testid="summary">
             <div>
               <div className="text-xs font-medium uppercase tracking-wide text-muted">

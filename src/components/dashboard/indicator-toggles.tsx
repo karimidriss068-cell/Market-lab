@@ -39,7 +39,7 @@ export function IndicatorToggles({
               // cursor-help (not the plain pointer every other button uses)
               // signals there's more here than a click target — hovering
               // reveals the glossary tooltip.
-              className={`cursor-help rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+              className={`cursor-help whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
                 active ? "bg-white text-base" : "text-muted hover:bg-white/10 hover:text-ink"
               }`}
             >

@@ -52,7 +52,7 @@ export function AllocationPanel({ holdings, pricesLoading }: { holdings: Holding
   const { diversification: div } = result;
 
   return (
-    <Panel className="p-6">
+    <Panel className="p-4 sm:p-6">
       <h2 className="font-serif text-lg text-ink">Allocation &amp; concentration</h2>
       <Disclaimer className="mt-3">
         Sector and asset-class tags come from a small built-in reference list, and the flag

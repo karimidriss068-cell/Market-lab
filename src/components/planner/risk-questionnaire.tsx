@@ -69,7 +69,7 @@ export function RiskQuestionnaire() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Risk-tolerance questionnaire</h2>
         <Disclaimer className="mt-3">
           The result is one of three generic example mixes used to illustrate what different risk levels
@@ -144,7 +144,7 @@ export function RiskQuestionnaire() {
 
       {result && (
         <div ref={resultRef}>
-          <Panel className="p-6">
+          <Panel className="p-4 sm:p-6">
             <Disclaimer>
               This is a generic example, not advice for you. Real allocation decisions also depend on taxes,
               existing holdings, goals and circumstances this quiz doesn&apos;t see — a licensed financial

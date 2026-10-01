@@ -141,7 +141,7 @@ export function PortfolioView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Open a position</h2>
         <div className="mt-4 flex flex-wrap items-end gap-4">
           <div>
@@ -198,14 +198,14 @@ export function PortfolioView() {
           type="button"
           onClick={handleOpen}
           disabled={!selected || !shares || !entryPrice}
-          className="mt-4 rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="mt-4 whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-40"
         >
           Open position
         </button>
       </Panel>
 
       {hydrated && positions.length === 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <p className="text-sm text-muted">
             No positions yet — open one above. Positions are saved in this browser only, so they won&apos;t
             follow you to another device.
@@ -223,7 +223,7 @@ export function PortfolioView() {
       {openPositions.length > 0 && <MptPanel holdings={holdings} />}
 
       {openPositions.length > 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <h2 className="font-serif text-lg text-ink">Open positions</h2>
           {quotes.status === "error" && (
             <p className="mt-2 text-sm text-loss">Couldn&apos;t load current prices: {quotes.message}</p>
@@ -297,14 +297,14 @@ export function PortfolioView() {
                       <button
                         type="button"
                         onClick={confirmClose}
-                        className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-base hover:opacity-90"
+                        className="whitespace-nowrap rounded-md bg-white px-3 py-1.5 text-xs font-medium text-base hover:opacity-90"
                       >
                         Confirm close
                       </button>
                       <button
                         type="button"
                         onClick={() => setClosingId(null)}
-                        className="rounded-md px-3 py-1.5 text-xs text-muted hover:bg-white/10 hover:text-ink"
+                        className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs text-muted hover:bg-white/10 hover:text-ink"
                       >
                         Cancel
                       </button>
@@ -314,14 +314,14 @@ export function PortfolioView() {
                       <button
                         type="button"
                         onClick={() => startClose(position)}
-                        className="rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
+                        className="whitespace-nowrap rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
                       >
                         Close position
                       </button>
                       <button
                         type="button"
                         onClick={() => setPositions(deletePosition(position.id))}
-                        className="rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
+                        className="whitespace-nowrap rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
                       >
                         Delete
                       </button>
@@ -335,7 +335,7 @@ export function PortfolioView() {
       )}
 
       {closedPositions.length > 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <h2 className="font-serif text-lg text-ink">Closed positions</h2>
           <div className="mt-4 space-y-3">
             {closedPositions.map((position) => {
@@ -376,7 +376,7 @@ export function PortfolioView() {
                     <button
                       type="button"
                       onClick={() => setPositions(deletePosition(position.id))}
-                      className="rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
+                      className="whitespace-nowrap rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
                     >
                       Delete
                     </button>

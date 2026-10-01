@@ -30,7 +30,7 @@ export default async function MarketOverviewPage() {
         Sector performance and market breadth — reading the market as a whole, not just one ticker.
       </p>
 
-      <Panel className="mt-6 p-6">
+      <Panel className="mt-6 p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">
           What is &quot;market breadth,&quot; and why does it matter?
         </h2>
@@ -63,14 +63,14 @@ export default async function MarketOverviewPage() {
       </Panel>
 
       {error && (
-        <Panel className="mt-6 p-6">
+        <Panel className="mt-6 p-4 sm:p-6">
           <p className="text-sm text-loss">{error}</p>
         </Panel>
       )}
 
       {data && (
         <>
-          <Panel className="mt-6 p-6">
+          <Panel className="mt-6 p-4 sm:p-6">
             <h2 className="font-serif text-lg text-ink">Breadth</h2>
             <p className="mt-1 text-xs text-muted">
               Based on a sample of {BREADTH_SAMPLE.length} large S&amp;P 500 constituents (not the full
@@ -86,7 +86,7 @@ export default async function MarketOverviewPage() {
             </div>
           </Panel>
 
-          <Panel className="mt-6 p-6">
+          <Panel className="mt-6 p-4 sm:p-6">
             <h2 className="font-serif text-lg text-ink">Sector Heatmap</h2>
             <p className="mt-1 text-xs text-muted">
               Daily % change of the 11 SPDR sector ETFs. Tile size ≈ approximate S&amp;P 500 sector
@@ -97,7 +97,7 @@ export default async function MarketOverviewPage() {
             </div>
           </Panel>
 
-          <Panel className="mt-6 p-6">
+          <Panel className="mt-6 p-4 sm:p-6">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-ink">
               A note on this page&apos;s data
             </h3>
