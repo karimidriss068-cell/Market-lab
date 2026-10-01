@@ -374,12 +374,27 @@ export function CandlestickChart({
 
     chart.timeScale().fitContent();
 
+    // A plain `window.resize` listener misses the case that matters most on
+    // mobile: the container's own width settling AFTER the chart is created
+    // (e.g. the page layout stacks the nav above the chart on narrow
+    // screens, and that reflow finishes a tick after first paint — no
+    // window-level resize event fires for that, just a container-width
+    // change). Without this, the chart can get created at a stale/zero
+    // width on a phone and stay that way, which looks exactly like "no
+    // data loaded" even though the fetch succeeded. ResizeObserver watches
+    // the container directly, so it catches that settle regardless of
+    // whether the window itself ever resizes.
     const handleResize = () => {
-      chart.applyOptions({ width: container.clientWidth });
+      if (containerRef.current) {
+        chart.applyOptions({ width: containerRef.current.clientWidth });
+      }
     };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       chart.unsubscribeClick(handleClick);
       onChartApiRef.current?.(null);

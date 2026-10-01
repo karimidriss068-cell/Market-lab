@@ -64,10 +64,23 @@ export function EquityCurveChart({ curve }: { curve: EquityPoint[] }) {
 
     chart.timeScale().fitContent();
 
-    const handleResize = () => chart.applyOptions({ width: container.clientWidth });
+    // See the same fix in CandlestickChart: a window-level resize listener
+    // misses the container's own width settling after creation (common on
+    // mobile, where the layout stacks and reflows a tick after first
+    // paint), which left this chart stuck at a stale/zero width. A
+    // ResizeObserver on the container itself catches that regardless of
+    // whether the window ever resizes.
+    const handleResize = () => {
+      if (containerRef.current) {
+        chart.applyOptions({ width: containerRef.current.clientWidth });
+      }
+    };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       chart.remove();
     };
