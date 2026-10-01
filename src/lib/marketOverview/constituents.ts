@@ -41,6 +41,12 @@ export const SECTOR_ETFS: SectorEtf[] = [
   { symbol: "XLB", name: "Materials", approxWeight: 2 },
 ];
 
+// Trimmed to 16 (from 20) so this fits in exactly 2 request chunks instead
+// of 3 at the free tier's 8-symbols-per-request cap — one fewer ~61s paced
+// wait on a cold cache. Dropped names were sector-redundant with another
+// name already in the sample (MA with V, WMT/HD with COST/AMZN, AVGO with
+// NVDA) rather than removed at random, so sector spread is basically
+// unchanged.
 export const BREADTH_SAMPLE: string[] = [
   "AAPL",
   "MSFT",
@@ -49,7 +55,6 @@ export const BREADTH_SAMPLE: string[] = [
   "AMZN",
   "META",
   "BRK.B",
-  "AVGO",
   "TSLA",
   "JPM",
   "V",
@@ -57,9 +62,6 @@ export const BREADTH_SAMPLE: string[] = [
   "LLY",
   "XOM",
   "JNJ",
-  "WMT",
-  "MA",
   "PG",
-  "HD",
   "COST",
 ];
