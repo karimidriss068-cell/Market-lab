@@ -203,13 +203,18 @@ export function MptPanel({ holdings }: { holdings: Holding[] }) {
           </div>
 
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-left text-sm" data-testid="mpt-holdings">
+            <table className="w-full text-left text-sm" data-testid="mpt-holdings">
               <thead>
                 <tr className="text-xs uppercase tracking-wide text-muted">
                   <th className="pb-2 font-medium">Holding</th>
                   <th className="pb-2 text-right font-medium">Weight</th>
-                  <th className="pb-2 text-right font-medium">Avg yearly return</th>
-                  <th className="pb-2 text-right font-medium">Volatility</th>
+                  <th className="pb-2 text-right font-medium" title="Average yearly return">
+                    Return<span className="hidden sm:inline"> / yr</span>
+                  </th>
+                  <th className="pb-2 text-right font-medium" title="Annualised volatility">
+                    <span className="sm:hidden">Vol.</span>
+                    <span className="hidden sm:inline">Volatility</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="font-mono text-xs">

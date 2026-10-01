@@ -311,24 +311,24 @@ function Results({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="pb-2 pr-4 font-medium">Entry</th>
-                  <th className="pb-2 pr-4 font-medium">Exit</th>
-                  <th className="pb-2 pr-4 text-right font-medium">Entry px</th>
-                  <th className="pb-2 pr-4 text-right font-medium">Exit px</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 font-medium">Entry</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 font-medium">Exit</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 text-right font-medium">Entry px</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 text-right font-medium">Exit px</th>
                   <th className="pb-2 text-right font-medium">Return</th>
                 </tr>
               </thead>
               <tbody className="font-mono text-ink">
                 {result.trades.map((t, i) => (
                   <tr key={i} className="border-t border-white/5">
-                    <td className="py-1.5 pr-4">
+                    <td className="py-1.5 pr-1.5 sm:pr-4">
                       {new Date(t.entryTime * 1000).toISOString().slice(0, 10)}
                     </td>
-                    <td className="py-1.5 pr-4">
+                    <td className="py-1.5 pr-1.5 sm:pr-4">
                       {new Date(t.exitTime * 1000).toISOString().slice(0, 10)}
                     </td>
-                    <td className="py-1.5 pr-4 text-right">{t.entryPrice.toFixed(2)}</td>
-                    <td className="py-1.5 pr-4 text-right">{t.exitPrice.toFixed(2)}</td>
+                    <td className="py-1.5 pr-1.5 sm:pr-4 text-right">{t.entryPrice.toFixed(2)}</td>
+                    <td className="py-1.5 pr-1.5 sm:pr-4 text-right">{t.exitPrice.toFixed(2)}</td>
                     <td
                       className={`py-1.5 text-right ${
                         t.returnPct >= 0 ? "text-gain" : "text-loss"

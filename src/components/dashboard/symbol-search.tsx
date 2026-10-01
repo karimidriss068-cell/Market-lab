@@ -104,7 +104,7 @@ export function SymbolSearch({
   }
 
   return (
-    <div ref={containerRef} className="relative w-80">
+    <div ref={containerRef} className="relative w-full max-w-80">
       <input
         type="text"
         value={query}

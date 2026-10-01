@@ -292,10 +292,10 @@ export function WatchlistView() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="pb-2 pr-4 font-medium">Symbol</th>
-                  <th className="pb-2 pr-4 text-right font-medium">Price</th>
-                  <th className="pb-2 pr-4 text-right font-medium">Change</th>
-                  <th className="pb-2 pr-4 font-medium">Shariah</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 font-medium">Symbol</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 text-right font-medium">Price</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 text-right font-medium">Change</th>
+                  <th className="pb-2 pr-1.5 sm:pr-4 font-medium">Shariah</th>
                   <th className="pb-2 font-medium" />
                 </tr>
               </thead>
@@ -304,12 +304,12 @@ export function WatchlistView() {
                   const quote = quotes.status === "ready" ? quotes.bySymbol?.[item.symbol] : undefined;
                   return (
                     <tr key={item.symbol} className="border-t border-white/5">
-                      <td className="py-2 pr-4 font-sans font-medium">{item.symbol}</td>
-                      <td className="py-2 pr-4 text-right">
+                      <td className="py-2 pr-1.5 sm:pr-4 font-sans font-medium">{item.symbol}</td>
+                      <td className="py-2 pr-1.5 sm:pr-4 text-right">
                         {quote ? quote.price.toFixed(2) : "—"}
                       </td>
                       <td
-                        className={`py-2 pr-4 text-right ${
+                        className={`py-2 pr-1.5 sm:pr-4 text-right ${
                           quote
                             ? quote.changePercent >= 0
                               ? "text-gain"
@@ -319,7 +319,7 @@ export function WatchlistView() {
                       >
                         {quote ? pct(quote.changePercent) : "—"}
                       </td>
-                      <td className="py-2 pr-4">
+                      <td className="py-2 pr-1.5 sm:pr-4">
                         {hasShariahReference(item.symbol) ? (
                           <ShariahBadge symbol={item.symbol} />
                         ) : (
@@ -330,9 +330,13 @@ export function WatchlistView() {
                         <button
                           type="button"
                           onClick={() => handleRemove(item.symbol)}
+                          aria-label={`Remove ${item.symbol}`}
                           className="rounded px-2 py-1 font-sans text-xs text-muted hover:bg-white/10 hover:text-ink"
                         >
-                          Remove
+                          <span aria-hidden className="sm:hidden">
+                            ✕
+                          </span>
+                          <span className="hidden sm:inline">Remove</span>
                         </button>
                       </td>
                     </tr>
