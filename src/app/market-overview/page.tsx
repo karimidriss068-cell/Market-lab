@@ -4,6 +4,13 @@ import { Panel } from "@/components/ui/panel";
 import { SectorHeatmap } from "@/components/market-overview/sector-heatmap";
 import { BreadthStats } from "@/components/market-overview/breadth-stats";
 
+// This page fetches ~12 live symbols server-side on every load — it can't be
+// statically prerendered at build time (the build worker has no real API
+// key/network budget and was timing out after 3 retries, failing `next
+// build` outright). Forcing dynamic rendering makes it render per-request
+// like the rest of the data-backed pages, which is what it needed anyway.
+export const dynamic = "force-dynamic";
+
 export default async function MarketOverviewPage() {
   let data: Awaited<ReturnType<typeof getMarketOverview>> | null = null;
   let error: string | null = null;

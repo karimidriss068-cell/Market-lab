@@ -1,0 +1,200 @@
+import type { ShariahProfile } from "./types";
+
+/**
+ * Static, hand-curated reference figures for a small set of well-known
+ * symbols — NOT live fundamentals. Twelve Data's free tier (the only
+ * provider wired up in this app) doesn't expose balance-sheet/income-
+ * statement fundamentals, so a live debt-to-market-cap or interest-income
+ * screen isn't buildable without a paid data tier, which is out of scope
+ * (see OVERNIGHT_LOG.md). These numbers are illustrative approximations
+ * from public knowledge of each business, meant to teach the *shape* of an
+ * AAOIFI/Dow-Jones-Islamic-style screen (business activity + two balance-
+ * sheet ratios), not to be relied on for an actual compliance decision —
+ * the badge and detail panel say this explicitly.
+ */
+export const SHARIAH_REFERENCE: Record<string, ShariahProfile> = {
+  AAPL: {
+    symbol: "AAPL",
+    companyName: "Apple Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Consumer hardware/software — no prohibited business lines.",
+    debtToMarketCapPct: 8,
+    interestIncomePct: 2,
+  },
+  MSFT: {
+    symbol: "MSFT",
+    companyName: "Microsoft Corp.",
+    businessActivity: "permissible",
+    businessActivityNote: "Software/cloud — no prohibited business lines.",
+    debtToMarketCapPct: 6,
+    interestIncomePct: 2,
+  },
+  NVDA: {
+    symbol: "NVDA",
+    companyName: "NVIDIA Corp.",
+    businessActivity: "permissible",
+    businessActivityNote: "Semiconductors — no prohibited business lines.",
+    debtToMarketCapPct: 2,
+    interestIncomePct: 1,
+  },
+  GOOGL: {
+    symbol: "GOOGL",
+    companyName: "Alphabet Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Advertising/software — some screens flag ad revenue tied to gambling/alcohol ads as a minor impurity, but the core business is permissible.",
+    debtToMarketCapPct: 3,
+    interestIncomePct: 3,
+  },
+  AMZN: {
+    symbol: "AMZN",
+    companyName: "Amazon.com Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Retail/cloud — no prohibited business lines.",
+    debtToMarketCapPct: 12,
+    interestIncomePct: 2,
+  },
+  META: {
+    symbol: "META",
+    companyName: "Meta Platforms Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Advertising/social platforms — permissible core business.",
+    debtToMarketCapPct: 4,
+    interestIncomePct: 2,
+  },
+  TSLA: {
+    symbol: "TSLA",
+    companyName: "Tesla Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Auto/energy manufacturing — no prohibited business lines.",
+    debtToMarketCapPct: 5,
+    interestIncomePct: 1,
+  },
+  XOM: {
+    symbol: "XOM",
+    companyName: "Exxon Mobil Corp.",
+    businessActivity: "permissible",
+    businessActivityNote: "Oil & gas is a permissible industry under conventional screens (screened on ratios, not activity).",
+    debtToMarketCapPct: 14,
+    interestIncomePct: 1,
+  },
+  JNJ: {
+    symbol: "JNJ",
+    companyName: "Johnson & Johnson",
+    businessActivity: "permissible",
+    businessActivityNote: "Pharma/healthcare — no prohibited business lines.",
+    debtToMarketCapPct: 18,
+    interestIncomePct: 2,
+  },
+  PG: {
+    symbol: "PG",
+    companyName: "Procter & Gamble",
+    businessActivity: "permissible",
+    businessActivityNote: "Consumer staples — no prohibited business lines.",
+    debtToMarketCapPct: 22,
+    interestIncomePct: 2,
+  },
+  KO: {
+    symbol: "KO",
+    companyName: "Coca-Cola Co.",
+    businessActivity: "permissible",
+    businessActivityNote: "Beverages — permissible (non-alcoholic core brand).",
+    debtToMarketCapPct: 28,
+    interestIncomePct: 2,
+  },
+  WMT: {
+    symbol: "WMT",
+    companyName: "Walmart Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Retail — a small % of shelf space is alcohol/tobacco, which some stricter screens flag as a minor impurity; treated here as permissible core business.",
+    debtToMarketCapPct: 15,
+    interestIncomePct: 2,
+  },
+  HD: {
+    symbol: "HD",
+    companyName: "Home Depot Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Retail — no prohibited business lines.",
+    debtToMarketCapPct: 31,
+    interestIncomePct: 2,
+  },
+  T: {
+    symbol: "T",
+    companyName: "AT&T Inc.",
+    businessActivity: "permissible",
+    businessActivityNote: "Telecom — permissible business, but see the debt ratio.",
+    debtToMarketCapPct: 46,
+    interestIncomePct: 3,
+  },
+  VZ: {
+    symbol: "VZ",
+    companyName: "Verizon Communications",
+    businessActivity: "permissible",
+    businessActivityNote: "Telecom — permissible business, but see the debt ratio.",
+    debtToMarketCapPct: 44,
+    interestIncomePct: 3,
+  },
+  BA: {
+    symbol: "BA",
+    companyName: "Boeing Co.",
+    businessActivity: "permissible",
+    businessActivityNote: "Aerospace — civilian aircraft is permissible; some screens exclude the defense/weapons portion of revenue specifically, which this simplified screen doesn't separate out.",
+    debtToMarketCapPct: 38,
+    interestIncomePct: 2,
+  },
+  JPM: {
+    symbol: "JPM",
+    companyName: "JPMorgan Chase & Co.",
+    businessActivity: "prohibited",
+    businessActivityNote: "Conventional (interest-based) bank — banking/lending on interest is a prohibited business line regardless of ratios.",
+    debtToMarketCapPct: 0,
+    interestIncomePct: 0,
+  },
+  BAC: {
+    symbol: "BAC",
+    companyName: "Bank of America Corp.",
+    businessActivity: "prohibited",
+    businessActivityNote: "Conventional (interest-based) bank.",
+    debtToMarketCapPct: 0,
+    interestIncomePct: 0,
+  },
+  GS: {
+    symbol: "GS",
+    companyName: "Goldman Sachs Group",
+    businessActivity: "prohibited",
+    businessActivityNote: "Conventional investment bank — interest-based lending and trading.",
+    debtToMarketCapPct: 0,
+    interestIncomePct: 0,
+  },
+  V: {
+    symbol: "V",
+    companyName: "Visa Inc.",
+    businessActivity: "prohibited",
+    businessActivityNote: "Payment network revenue itself is fee-based, but most screens classify card networks as financial-services/conventional-finance-adjacent; commonly screened out. Reasonable people disagree on this one — treat it as a teaching example of a genuinely debated case, not a settled call.",
+    debtToMarketCapPct: 9,
+    interestIncomePct: 3,
+  },
+  MA: {
+    symbol: "MA",
+    companyName: "Mastercard Inc.",
+    businessActivity: "prohibited",
+    businessActivityNote: "Same reasoning as Visa above — commonly screened out as conventional-finance-adjacent, though debated.",
+    debtToMarketCapPct: 11,
+    interestIncomePct: 3,
+  },
+  STZ: {
+    symbol: "STZ",
+    companyName: "Constellation Brands",
+    businessActivity: "prohibited",
+    businessActivityNote: "Alcohol producer — prohibited business activity.",
+    debtToMarketCapPct: 0,
+    interestIncomePct: 0,
+  },
+  LVS: {
+    symbol: "LVS",
+    companyName: "Las Vegas Sands Corp.",
+    businessActivity: "prohibited",
+    businessActivityNote: "Casino/gambling operator — prohibited business activity.",
+    debtToMarketCapPct: 0,
+    interestIncomePct: 0,
+  },
+};

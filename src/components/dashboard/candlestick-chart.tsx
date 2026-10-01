@@ -45,6 +45,7 @@ export function CandlestickChart({
   indicators,
   patterns,
   onPatternClick,
+  onChartApi,
 }: {
   bars: Bar[];
   /** Show time-of-day on the axis/crosshair — on for intraday intervals, off for daily+. */
@@ -53,6 +54,8 @@ export function CandlestickChart({
   patterns: PatternSettings;
   /** Fired when the user clicks a rendered pattern annotation (price line, marker, or trendline). */
   onPatternClick?: (pattern: DetectedPattern) => void;
+  /** Hands the parent the live chart instance (e.g. for takeScreenshot()) — null on teardown. */
+  onChartApi?: (chart: ReturnType<typeof createChart> | null) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +66,11 @@ export function CandlestickChart({
   useEffect(() => {
     onPatternClickRef.current = onPatternClick;
   }, [onPatternClick]);
+
+  const onChartApiRef = useRef(onChartApi);
+  useEffect(() => {
+    onChartApiRef.current = onChartApi;
+  }, [onChartApi]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -94,6 +102,8 @@ export function CandlestickChart({
         horzLine: { color: "rgba(255, 255, 255, 0.35)", labelBackgroundColor: "#0F1A2E" },
       },
     });
+
+    onChartApiRef.current?.(chart);
 
     // --- Price pane (0): candles + moving-average overlays ---
 
@@ -168,13 +178,16 @@ export function CandlestickChart({
         .sort((a, b) => b.touches - a.touches)
         .slice(0, MAX_SR_LEVELS_PER_SIDE);
 
+      // Colored gain/loss (not the neutral white used for indicator
+      // overlays) so a detected pattern reads as a signal, not decoration —
+      // same visual language the candles and crossover markers already use.
       [...topSupport, ...topResistance].forEach((level) => {
         srLevels.push(level);
         candleSeries.createPriceLine({
           price: level.priceLevel,
-          color: OVERLAY_SECONDARY,
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
+          color: level.type === "support" ? GAIN : LOSS,
+          lineWidth: 2,
+          lineStyle: LineStyle.LargeDashed,
           axisLabelVisible: true,
           title: level.type === "support" ? "S" : "R",
         });
@@ -204,10 +217,13 @@ export function CandlestickChart({
     if (patterns.trendlines) {
       detectTrendlineBreaks(bars).forEach((line, i) => {
         const isSupport = line.type === "trendline_break_support";
+        // Bearish (support broken down through) reads as loss; bullish
+        // (resistance broken up through) reads as gain — matches the
+        // break markers below instead of the neutral indicator-overlay white.
         const trendSeries = chart.addSeries(LineSeries, {
-          color: OVERLAY_PRIMARY,
-          lineWidth: 1,
-          lineStyle: LineStyle.Dashed,
+          color: isSupport ? LOSS : GAIN,
+          lineWidth: 2,
+          lineStyle: LineStyle.LargeDashed,
           priceLineVisible: false,
           lastValueVisible: false,
           crosshairMarkerVisible: false,
@@ -368,6 +384,7 @@ export function CandlestickChart({
     return () => {
       window.removeEventListener("resize", handleResize);
       chart.unsubscribeClick(handleClick);
+      onChartApiRef.current?.(null);
       chart.remove();
     };
   }, [bars, timeVisible, indicators, patterns]);

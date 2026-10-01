@@ -192,3 +192,34 @@ export async function getMarketOverview(): Promise<MarketOverviewData> {
   cache = { data, fetchedAt: Date.now() };
   return data;
 }
+
+export interface SimpleQuote {
+  symbol: string;
+  price: number;
+  changePercent: number;
+}
+
+/**
+ * Live quotes for an arbitrary list of symbols (e.g. a user's watchlist) —
+ * shares this module's `paceAndFetch`/`fetchChunked` machinery with the
+ * sector/breadth fetches above, so it's on the SAME global rate-limit
+ * clock rather than a second independent one. Symbols the provider
+ * couldn't resolve are silently omitted rather than failing the batch —
+ * same tradeoff `computeBreadthFromJson` makes.
+ */
+export async function fetchQuotesForSymbols(symbols: string[]): Promise<SimpleQuote[]> {
+  if (symbols.length === 0) return [];
+  const json = await fetchChunked("/quote", symbols, {});
+
+  return symbols
+    .map((symbol) => {
+      const entry = json[symbol] as { close?: string; percent_change?: string; status?: string } | undefined;
+      if (!entry || entry.status === "error" || entry.close === undefined) return null;
+      return {
+        symbol,
+        price: Number(entry.close),
+        changePercent: entry.percent_change !== undefined ? Number(entry.percent_change) : 0,
+      };
+    })
+    .filter((q): q is SimpleQuote => q !== null);
+}
