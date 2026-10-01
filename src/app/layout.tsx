@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/sidebar";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Serif wordmark/headlines, Inter for UI text, Plex Mono for all numeric data.
 const fraunces = Fraunces({
@@ -76,6 +77,7 @@ export default function RootLayout({
           <Sidebar />
           <main className="flex-1 overflow-y-auto p-4 sm:p-4 sm:p-6 md:p-8">{children}</main>
         </div>
+        <SpeedInsights />
       </body>
     </html>
   );
