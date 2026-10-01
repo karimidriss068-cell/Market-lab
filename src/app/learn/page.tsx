@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Panel } from "@/components/ui/panel";
 import { getTermOfTheDay } from "@/lib/flashcards";
 
+// Shows today's term, so it must render per request rather than be frozen at build time.
+export const dynamic = "force-dynamic";
+
 export default function LearnPage() {
   const termOfDay = getTermOfTheDay();
 

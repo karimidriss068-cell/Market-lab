@@ -1,4 +1,9 @@
 import { FlashcardsView } from "./flashcards-view";
+import { getTermOfTheDay } from "@/lib/flashcards";
+
+// "Term of the day" depends on today's date, so this must render per request —
+// a statically prerendered page would freeze the term at whatever day it was built.
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Flashcards — Market Lab",
@@ -6,6 +11,7 @@ export const metadata = {
 };
 
 export default function FlashcardsPage() {
+  const termOfDay = getTermOfTheDay();
   return (
     <div>
       <h1 className="font-serif text-2xl tracking-tight text-ink">Flashcards</h1>
@@ -15,7 +21,7 @@ export default function FlashcardsPage() {
         investment advice.
       </p>
       <div className="mt-6">
-        <FlashcardsView />
+        <FlashcardsView termOfDay={termOfDay} />
       </div>
     </div>
   );

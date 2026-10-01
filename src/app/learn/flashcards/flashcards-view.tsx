@@ -1,19 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Panel } from "@/components/ui/panel";
-import { FLASHCARD_DECK, getCategories, getTermOfTheDay, shuffle } from "@/lib/flashcards";
-import type { FlashcardCategory } from "@/lib/flashcards";
+import { FLASHCARD_DECK, getCategories, shuffle } from "@/lib/flashcards";
+import type { Flashcard, FlashcardCategory } from "@/lib/flashcards";
 
-export function FlashcardsView() {
+export function FlashcardsView({ termOfDay }: { termOfDay: Flashcard }) {
   const categories = useMemo(getCategories, []);
-  const termOfDay = useMemo(() => getTermOfTheDay(), []);
 
   const [categoryFilter, setCategoryFilter] = useState<FlashcardCategory | "all">("all");
-  const [deck, setDeck] = useState(() => shuffle(FLASHCARD_DECK));
+  // Starts in deck order and is shuffled after mount: shuffling during render would
+  // use Math.random on the server and again on the client, and the two would disagree.
+  const [deck, setDeck] = useState(FLASHCARD_DECK);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [reviewed, setReviewed] = useState(0);
+
+  useEffect(() => {
+    setDeck(shuffle(FLASHCARD_DECK));
+  }, []);
 
   const filteredDeck = useMemo(
     () => (categoryFilter === "all" ? deck : deck.filter((c) => c.category === categoryFilter)),
