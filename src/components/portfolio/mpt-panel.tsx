@@ -90,7 +90,7 @@ export function MptPanel({ holdings }: { holdings: Holding[] }) {
   const coveredValue = outcome ? outcome.series.reduce((s, h) => s + h.weight, 0) : 0;
 
   return (
-    <Panel className="p-6">
+    <Panel className="p-4 sm:p-6">
       <h2 className="font-serif text-lg text-ink">Risk &amp; return (MPT basics)</h2>
       <Disclaimer className="mt-3">
         Everything here is computed from past prices; past performance doesn&apos;t predict future
@@ -105,7 +105,7 @@ export function MptPanel({ holdings }: { holdings: Holding[] }) {
               key={l.value}
               type="button"
               onClick={() => setLookback(l.value)}
-              className={`rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
                 lookback === l.value ? "bg-white text-base" : "text-muted hover:bg-white/10 hover:text-ink"
               }`}
             >
@@ -137,7 +137,7 @@ export function MptPanel({ holdings }: { holdings: Holding[] }) {
           type="button"
           onClick={calculate}
           disabled={status.kind === "loading" || analysed.length === 0}
-          className="rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-40"
         >
           {status.kind === "done" ? "Recalculate" : "Calculate"}
         </button>

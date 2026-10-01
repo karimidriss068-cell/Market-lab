@@ -28,7 +28,7 @@ type RunState =
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${(n * 100).toFixed(2)}%`;
 
 const pillClass = (active: boolean) =>
-  `rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+  `whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
     active ? "bg-white text-base" : "text-muted hover:bg-white/10 hover:text-ink"
   }`;
 
@@ -82,7 +82,7 @@ export function BacktestSandbox() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <div className="flex flex-wrap items-start gap-6">
           <div>
             <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
@@ -135,7 +135,7 @@ export function BacktestSandbox() {
                 key={s.id}
                 type="button"
                 onClick={() => selectStrategy(s.id)}
-                className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                className={`whitespace-nowrap rounded-md border px-3 py-1.5 text-sm transition-colors ${
                   strategyId === s.id
                     ? "border-white/40 bg-white/10 text-ink"
                     : "border-white/15 text-muted hover:bg-white/5 hover:text-ink"
@@ -195,14 +195,14 @@ export function BacktestSandbox() {
           type="button"
           onClick={handleRun}
           disabled={run.status === "loading"}
-          className="mt-6 rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="mt-6 whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-base transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {run.status === "loading" ? "Running…" : "Run backtest"}
         </button>
       </Panel>
 
       {run.status === "error" && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <p className="text-sm text-loss">{run.message}</p>
         </Panel>
       )}
@@ -255,7 +255,7 @@ function Results({
 
   return (
     <>
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <div className="flex items-baseline justify-between">
           <h2 className="font-serif text-lg tracking-tight text-ink">
             {symbol} — results
@@ -294,7 +294,7 @@ function Results({
         )}
       </Panel>
 
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg tracking-tight text-ink">Equity curve</h2>
         <p className="mt-1 text-sm text-muted">
           Both lines start at ${result.initialCapital.toLocaleString()}.
@@ -305,7 +305,7 @@ function Results({
       </Panel>
 
       {result.trades.length > 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <h2 className="font-serif text-lg tracking-tight text-ink">Trades</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">

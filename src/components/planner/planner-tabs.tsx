@@ -19,7 +19,7 @@ export function PlannerTabs() {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors ${
               active ? "bg-white text-base" : "text-muted hover:bg-white/10 hover:text-ink"
             }`}
           >

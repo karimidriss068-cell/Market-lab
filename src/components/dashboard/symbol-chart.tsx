@@ -159,7 +159,7 @@ export function SymbolChart() {
   }
 
   return (
-    <Panel className="p-6">
+    <Panel className="p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <SymbolSearch initialLabel={selected.symbol} onSelect={setSelected} />
       </div>
@@ -174,7 +174,7 @@ export function SymbolChart() {
               key={opt.value}
               type="button"
               onClick={() => setInterval(opt.value)}
-              className={`rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
                 interval === opt.value
                   ? "bg-white text-base"
                   : "text-muted hover:bg-white/10 hover:text-ink"
@@ -194,7 +194,7 @@ export function SymbolChart() {
               key={opt.value}
               type="button"
               onClick={() => setRange(opt.value)}
-              className={`rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
                 range === opt.value
                   ? "bg-white text-base"
                   : "text-muted hover:bg-white/10 hover:text-ink"
@@ -259,7 +259,7 @@ export function SymbolChart() {
             type="button"
             onClick={handleExport}
             disabled={quoteState.status !== "ready"}
-            className="mt-3 rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink disabled:opacity-40"
+            className="mt-3 whitespace-nowrap rounded-md px-2.5 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink disabled:opacity-40"
           >
             Export chart as image
           </button>

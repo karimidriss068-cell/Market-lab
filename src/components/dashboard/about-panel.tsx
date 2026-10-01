@@ -26,7 +26,7 @@ const LINKS = [
 /** First thing a new visitor sees — written for someone with no prior context on the project. */
 export function AboutPanel() {
   return (
-    <Panel className="p-6">
+    <Panel className="p-4 sm:p-6">
       <div className="grid gap-6 md:grid-cols-3">
         {COLUMNS.map((c) => (
           <div key={c.heading}>

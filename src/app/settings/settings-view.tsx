@@ -31,7 +31,7 @@ export function SettingsView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Data provider</h2>
         <div className="mt-4 flex items-center justify-between py-2">
           <div>
@@ -46,7 +46,7 @@ export function SettingsView() {
         </p>
       </Panel>
 
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Free-tier limits</h2>
         <p className="mt-2 text-sm text-muted">
           Market data comes from Twelve Data&apos;s free plan: 8 requests per minute and 800 per day.
@@ -56,7 +56,7 @@ export function SettingsView() {
         </p>
       </Panel>
 
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <h2 className="font-serif text-lg text-ink">Your data</h2>
         <p className="mt-2 text-sm text-muted">
           Watchlists, positions (including share counts and notes) and quiz stats stay in this

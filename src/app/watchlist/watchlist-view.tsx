@@ -147,14 +147,14 @@ export function WatchlistView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="p-6">
+      <Panel className="p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-1.5">
           {lists.map((list) => (
             <button
               key={list.id}
               type="button"
               onClick={() => switchList(list.id)}
-              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors ${
                 activeId === list.id
                   ? "bg-white text-base"
                   : "text-muted hover:bg-white/10 hover:text-ink"
@@ -178,7 +178,7 @@ export function WatchlistView() {
               <button
                 type="button"
                 onClick={handleCreateList}
-                className="rounded-md px-2 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
+                className="whitespace-nowrap rounded-md px-2 py-1 text-xs text-muted hover:bg-white/10 hover:text-ink"
               >
                 Add
               </button>
@@ -187,7 +187,7 @@ export function WatchlistView() {
             <button
               type="button"
               onClick={() => setAddingList(true)}
-              className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-white/10 hover:text-ink"
+              className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm text-muted hover:bg-white/10 hover:text-ink"
             >
               + New list
             </button>
@@ -237,7 +237,7 @@ export function WatchlistView() {
       </Panel>
 
       {hydrated && items.length === 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <p className="text-sm text-muted">
             This list is empty — search for a symbol above to add it. Lists are saved in this browser
             only, so they won&apos;t follow you to another device.
@@ -246,7 +246,7 @@ export function WatchlistView() {
       )}
 
       {items.length > 0 && (
-        <Panel className="p-6">
+        <Panel className="p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-serif text-lg text-ink">
               {items.length} symbol{items.length === 1 ? "" : "s"}
@@ -266,7 +266,7 @@ export function WatchlistView() {
                   key={opt.key}
                   type="button"
                   onClick={() => setShariahFilter(opt.key)}
-                  className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
                     shariahFilter === opt.key
                       ? "bg-white text-base"
                       : "text-muted hover:bg-white/10 hover:text-ink"
