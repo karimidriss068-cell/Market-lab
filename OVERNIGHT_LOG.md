@@ -69,6 +69,16 @@ kind of thing worth knowing happened, even though the net code change is zero.
    isn't safe to use inside a backtest without a walk-forward rewrite (look-ahead bias). Worth
    doing properly later, not worth rushing.
 
+### Known follow-ups (found in pre-merge review, deliberately NOT fixed yet)
+1. **Search dropdown opens on every dashboard load.** `SymbolSearch` starts with query "AAPL",
+   the debounced search fires on mount, and the results list opens over the Interval/Range/
+   Indicator controls. Clicking elsewhere dismisses it. Likely pre-existing logic; not checked
+   against the pre-branch `main`. Fix idea: don't auto-open for the `initialLabel` query.
+2. **Pattern-count caption overcounts.** The dashboard caption reports e.g. "49 support/
+   resistance levels found — click a dashed line", but `CandlestickChart` draws at most 3
+   support + 3 resistance lines (`MAX_SR_LEVELS_PER_SIDE`). Caption should report the drawn
+   count (or say "showing top 6 of 49").
+
 ### What to look at first
 Run `git diff main overnight-run --stat` for the full file list. Suggest reviewing in this order:
 the SymbolSearch fix (small, shared, worth understanding), Watchlist/Portfolio/Quiz (the biggest
