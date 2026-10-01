@@ -1,6 +1,8 @@
 import { PlannerTabs } from "@/components/planner/planner-tabs";
 import { GoalCalculator } from "@/components/planner/goal-calculator";
 
+export const metadata = { title: "Goal planner" };
+
 export default function PlannerPage() {
   return (
     <div>

@@ -1,6 +1,8 @@
 import { PlannerTabs } from "@/components/planner/planner-tabs";
 import { RiskQuestionnaire } from "@/components/planner/risk-questionnaire";
 
+export const metadata = { title: "Risk profile" };
+
 export default function RiskProfilePage() {
   return (
     <div>

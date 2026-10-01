@@ -6,7 +6,7 @@ import { getTermOfTheDay } from "@/lib/flashcards";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Flashcards — Market Lab",
+  title: "Flashcards",
   description: "SIE/Series 7 term-of-the-day and a flip-to-reveal flashcard deck.",
 };
 

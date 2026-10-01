@@ -1,7 +1,7 @@
 import { BacktestSandbox } from "./backtest-sandbox";
 
 export const metadata = {
-  title: "Backtest — Market Lab",
+  title: "Backtest",
   description: "Run simple rule-based strategies against historical data.",
 };
 

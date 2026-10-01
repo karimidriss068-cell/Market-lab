@@ -1,7 +1,7 @@
 import { PracticeView } from "./practice-view";
 
 export const metadata = {
-  title: "Practice — Market Lab",
+  title: "Practice",
   description: "Predict what a real chart does next, then see which signals actually played out.",
 };
 

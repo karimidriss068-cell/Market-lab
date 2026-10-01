@@ -1,5 +1,7 @@
 import { WatchlistView } from "./watchlist-view";
 
+export const metadata = { title: "Watchlist" };
+
 export default function WatchlistPage() {
   return (
     <div>
