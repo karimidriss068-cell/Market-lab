@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/backtest", label: "Backtest" },
   { href: "/watchlist", label: "Watchlist" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/planner", label: "Planner" },
   { href: "/learn", label: "Learn" },
   { href: "/settings", label: "Settings" },
 ] as const;
