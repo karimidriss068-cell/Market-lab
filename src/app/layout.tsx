@@ -28,21 +28,24 @@ const siteUrl =
     : "http://localhost:3000");
 
 const DESCRIPTION =
-  "Market Lab is a market-research and learning workspace with live charts, indicator and pattern explanations, backtesting, portfolio risk analysis and planning calculators, all built on real market data.";
+  "Market Lab is a market-research and learning workspace with live charts, indicator and pattern explanations, backtesting, portfolio risk analysis and planning calculators, all built on real market data. Built by Karim Idriss.";
+const TITLE = "Market Lab — learn to read the market with real data";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Market Lab — learn to read the market with real data", template: "%s · Market Lab" },
+  title: { default: TITLE, template: "%s · Market Lab by Karim Idriss" },
   description: DESCRIPTION,
+  authors: [{ name: "Karim Idriss", url: "https://github.com/karimidriss068-cell" }],
+  creator: "Karim Idriss",
   openGraph: {
     type: "website",
-    siteName: "Market Lab",
-    title: "Market Lab — learn to read the market with real data",
+    siteName: "Market Lab by Karim Idriss",
+    title: TITLE,
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Market Lab — learn to read the market with real data",
+    title: TITLE,
     description: DESCRIPTION,
   },
 };
@@ -56,6 +59,8 @@ const structuredData = {
   operatingSystem: "Any (web browser)",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Karim Idriss", url: "https://github.com/karimidriss068-cell" },
+  creator: { "@type": "Person", name: "Karim Idriss", url: "https://github.com/karimidriss068-cell" },
 };
 
 export default function RootLayout({
