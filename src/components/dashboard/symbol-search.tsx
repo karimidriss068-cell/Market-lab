@@ -23,10 +23,16 @@ export function SymbolSearch({
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  // Only text the user typed should trigger a search. `query` is also set
+  // programmatically (the pre-filled initialLabel, and the chosen symbol in
+  // select()) — searching for those just re-opens the dropdown over the
+  // controls below the box, right after the user already got what they wanted.
+  const userTypedRef = useRef(false);
 
   // Debounced search-as-you-type — Twelve Data's free tier is 8 req/min,
   // so firing on every keystroke would burn through it in a few words.
   useEffect(() => {
+    if (!userTypedRef.current) return;
     const trimmed = query.trim();
     if (trimmed.length === 0) {
       setResults([]);
@@ -39,7 +45,7 @@ export function SymbolSearch({
       fetch(`/api/search?q=${encodeURIComponent(trimmed)}`)
         .then((res) => res.json())
         .then((body) => {
-          if (!cancelled) {
+          if (!cancelled && userTypedRef.current) {
             setResults(body.results ?? []);
             setOpen(true);
             setHighlighted(0);
@@ -67,6 +73,7 @@ export function SymbolSearch({
   }, []);
 
   function select(result: SearchResult) {
+    userTypedRef.current = false;
     onSelect({ symbol: result.symbol, assetType: result.assetType });
     setQuery(result.symbol);
     setOpen(false);
@@ -101,7 +108,10 @@ export function SymbolSearch({
       <input
         type="text"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          userTypedRef.current = true;
+          setQuery(e.target.value);
+        }}
         onFocus={() => results.length > 0 && setOpen(true)}
         onKeyDown={handleKeyDown}
         placeholder="Search stocks, ETFs, funds, crypto…"

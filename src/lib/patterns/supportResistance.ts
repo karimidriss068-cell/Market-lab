@@ -64,3 +64,23 @@ export function detectSupportResistance(
 
   return [...resistancePatterns, ...supportPatterns];
 }
+
+/** Most levels drawn per side — caps clutter on the price axis. */
+export const MAX_SR_LEVELS_PER_SIDE = 3;
+
+/**
+ * The strongest (most-touched) levels the chart actually draws, plus how
+ * many the detector found in total. Shared by the chart and its caption so
+ * what the UI says is on screen can't drift from what is.
+ */
+export function selectDisplayedSupportResistance(levels: SupportResistancePattern[]): {
+  shown: SupportResistancePattern[];
+  total: number;
+} {
+  const strongest = (type: SupportResistancePattern["type"]) =>
+    levels
+      .filter((l) => l.type === type)
+      .sort((a, b) => b.touches - a.touches)
+      .slice(0, MAX_SR_LEVELS_PER_SIDE);
+  return { shown: [...strongest("support"), ...strongest("resistance")], total: levels.length };
+}

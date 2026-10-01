@@ -21,6 +21,7 @@ import type { Bar } from "@/lib/marketdata/types";
 import { sma, ema, rsi, macd, type IndicatorSettings } from "@/lib/indicators";
 import {
   detectSupportResistance,
+  selectDisplayedSupportResistance,
   detectCrossovers,
   detectTrendlineBreaks,
   type PatternSettings,
@@ -29,7 +30,6 @@ import {
 } from "@/lib/patterns";
 import { GAIN, LOSS, OVERLAY_PRIMARY, OVERLAY_SECONDARY, REFERENCE_LINE } from "./chart-colors";
 
-const MAX_SR_LEVELS_PER_SIDE = 3; // cap so the price axis doesn't get cluttered with every minor level
 const SR_CLICK_TOLERANCE_PCT = 0.006; // how close (as % of price) a click's Y-position must land to a level to count as a hit
 
 const PRICE_PANE_HEIGHT = 400;
@@ -168,20 +168,12 @@ export function CandlestickChart({
     const trendlineSeriesToPattern = new Map<ISeriesApi<"Line">, DetectedPattern>();
 
     if (patterns.supportResistance) {
-      const levels = detectSupportResistance(bars);
-      const topSupport = levels
-        .filter((p) => p.type === "support")
-        .sort((a, b) => b.touches - a.touches)
-        .slice(0, MAX_SR_LEVELS_PER_SIDE);
-      const topResistance = levels
-        .filter((p) => p.type === "resistance")
-        .sort((a, b) => b.touches - a.touches)
-        .slice(0, MAX_SR_LEVELS_PER_SIDE);
+      const { shown } = selectDisplayedSupportResistance(detectSupportResistance(bars));
 
       // Colored gain/loss (not the neutral white used for indicator
       // overlays) so a detected pattern reads as a signal, not decoration —
       // same visual language the candles and crossover markers already use.
-      [...topSupport, ...topResistance].forEach((level) => {
+      shown.forEach((level) => {
         srLevels.push(level);
         candleSeries.createPriceLine({
           price: level.priceLevel,

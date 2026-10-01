@@ -13,7 +13,11 @@ export function detectPatterns(bars: Bar[]): DetectedPattern[] {
   ];
 }
 
-export { detectSupportResistance } from "./supportResistance";
+export {
+  detectSupportResistance,
+  selectDisplayedSupportResistance,
+  MAX_SR_LEVELS_PER_SIDE,
+} from "./supportResistance";
 export { detectCrossovers } from "./crossovers";
 export { detectTrendlineBreaks } from "./trendlines";
 export { findPivotHighs, findPivotLows, type Pivot } from "./pivots";

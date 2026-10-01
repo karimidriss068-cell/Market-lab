@@ -24,6 +24,7 @@ import { DEFAULT_INDICATOR_SETTINGS, type IndicatorSettings } from "@/lib/indica
 import {
   DEFAULT_PATTERN_SETTINGS,
   detectSupportResistance,
+  selectDisplayedSupportResistance,
   detectCrossovers,
   detectTrendlineBreaks,
   type PatternSettings,
@@ -115,11 +116,14 @@ export function SymbolChart() {
     const lines: string[] = [];
 
     if (patterns.supportResistance) {
-      const n = detectSupportResistance(bars).length;
+      const { shown, total } = selectDisplayedSupportResistance(detectSupportResistance(bars));
+      const n = shown.length;
       lines.push(
-        n > 0
-          ? `${n} support/resistance level${n === 1 ? "" : "s"} found — click a dashed line for details.`
-          : "No support/resistance levels found in this range."
+        n === 0
+          ? "No support/resistance levels found in this range."
+          : total > n
+            ? `${n} strongest support/resistance level${n === 1 ? "" : "s"} shown of ${total} detected — click a dashed line for details.`
+            : `${n} support/resistance level${n === 1 ? "" : "s"} found — click a dashed line for details.`
       );
     }
     if (patterns.crossovers) {
