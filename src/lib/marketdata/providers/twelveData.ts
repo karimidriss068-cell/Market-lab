@@ -15,7 +15,7 @@ function apiKey(): string {
   const key = process.env.TWELVE_DATA_API_KEY;
   if (!key) {
     throw new MarketDataError(
-      "Missing TWELVE_DATA_API_KEY. Copy .env.local.example to .env.local and set it."
+      "Market data isn't configured on this server."
     );
   }
   return key;
@@ -31,7 +31,7 @@ async function twelveDataFetch(path: string, params: Record<string, string>, rev
   if (res.status === 404) throw new SymbolNotFoundError(`"${params.symbol}" isn't a symbol Twelve Data recognizes.`);
   if (res.status === 401 || res.status === 403) {
     throw new MarketDataError(
-      "Twelve Data rejected the API key (401/403). Check TWELVE_DATA_API_KEY in .env.local."
+      "The market-data provider rejected this server's credentials."
     );
   }
   if (res.status === 429) {

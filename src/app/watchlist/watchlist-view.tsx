@@ -239,8 +239,8 @@ export function WatchlistView() {
       {hydrated && items.length === 0 && (
         <Panel className="p-6">
           <p className="text-sm text-muted">
-            This list is empty — search for a symbol above to add it. Saved locally in this
-            browser, not synced across devices yet.
+            This list is empty — search for a symbol above to add it. Lists are saved in this browser
+            only, so they won&apos;t follow you to another device.
           </p>
         </Panel>
       )}

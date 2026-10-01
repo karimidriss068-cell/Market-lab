@@ -27,7 +27,7 @@ function apiKey(): string {
   const key = process.env.TWELVE_DATA_API_KEY;
   if (!key) {
     throw new MarketDataError(
-      "Missing TWELVE_DATA_API_KEY. Copy .env.local.example to .env.local and set it."
+      "Market data isn't configured on this server."
     );
   }
   return key;

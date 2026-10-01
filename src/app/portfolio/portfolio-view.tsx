@@ -207,8 +207,8 @@ export function PortfolioView() {
       {hydrated && positions.length === 0 && (
         <Panel className="p-6">
           <p className="text-sm text-muted">
-            No positions yet — open one above. Saved locally in this browser, not synced across
-            devices yet.
+            No positions yet — open one above. Positions are saved in this browser only, so they won&apos;t
+            follow you to another device.
           </p>
         </Panel>
       )}
