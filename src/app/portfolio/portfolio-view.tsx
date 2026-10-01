@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "@/components/ui/panel";
 import { SymbolSearch } from "@/components/dashboard/symbol-search";
+import { AllocationPanel } from "@/components/portfolio/allocation-panel";
 import { ShariahBadge } from "@/components/shariah/shariah-badge";
 import { hasShariahReference } from "@/lib/shariah";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/portfolio";
 import type { Position } from "@/lib/portfolio";
 import type { AssetType } from "@/lib/marketdata/assetTypes";
+import type { Holding } from "@/lib/portfolioAnalysis";
 import type { SimpleQuote } from "@/lib/marketOverview";
 
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${(n * 100).toFixed(2)}%`;
@@ -83,6 +85,24 @@ export function PortfolioView() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, openSymbols.join(",")]);
+
+  // One row per symbol (all open lots merged), valued at the live price when
+  // we have one, else cost basis — flagged so the panel can say so.
+  const holdings = useMemo<Holding[]>(() => {
+    const bySymbol = new Map<string, Holding>();
+    for (const p of openPositions) {
+      const livePrice = quotes.status === "ready" ? quotes.bySymbol[p.symbol]?.price : undefined;
+      const value = p.shares * (livePrice ?? p.entryPrice);
+      const existing = bySymbol.get(p.symbol);
+      bySymbol.set(p.symbol, {
+        symbol: p.symbol,
+        assetType: p.assetType,
+        value: (existing?.value ?? 0) + value,
+        usedCostBasis: (existing?.usedCostBasis ?? false) || livePrice === undefined,
+      });
+    }
+    return Array.from(bySymbol.values());
+  }, [openPositions, quotes]);
 
   function resetForm() {
     setSelected(null);
@@ -190,6 +210,13 @@ export function PortfolioView() {
             devices yet.
           </p>
         </Panel>
+      )}
+
+      {openPositions.length > 0 && (
+        <AllocationPanel
+          holdings={holdings}
+          pricesLoading={quotes.status === "loading" || quotes.status === "idle"}
+        />
       )}
 
       {openPositions.length > 0 && (
