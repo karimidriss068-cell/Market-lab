@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/planner", label: "Goal calculator" },
+  { href: "/planner/risk-profile", label: "Risk profile" },
 ] as const;
 
 export function PlannerTabs() {
   const pathname = usePathname();
-  if (TABS.length < 2) return null; // nothing to switch between yet
   return (
     <nav className="mt-4 flex flex-wrap gap-1" aria-label="Planner sections">
       {TABS.map((t) => {
