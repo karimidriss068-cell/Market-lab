@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Panel } from "@/components/ui/panel";
 import { SymbolSearch } from "@/components/dashboard/symbol-search";
 import { AllocationPanel } from "@/components/portfolio/allocation-panel";
+import { MptPanel } from "@/components/portfolio/mpt-panel";
 import { ShariahBadge } from "@/components/shariah/shariah-badge";
 import { hasShariahReference } from "@/lib/shariah";
 import {
@@ -218,6 +219,8 @@ export function PortfolioView() {
           pricesLoading={quotes.status === "loading" || quotes.status === "idle"}
         />
       )}
+
+      {openPositions.length > 0 && <MptPanel holdings={holdings} />}
 
       {openPositions.length > 0 && (
         <Panel className="p-6">

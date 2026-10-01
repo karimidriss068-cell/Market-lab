@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Panel } from "@/components/ui/panel";
 import { Disclaimer } from "@/components/ui/disclaimer";
-import { InfoTooltip } from "@/components/dashboard/info-tooltip";
+import { GlossaryTerm } from "./glossary-term";
 import {
   ASSET_CLASS_INFO_PCT,
   POSITION_HIGH_PCT,
@@ -23,25 +23,6 @@ const FLAG_STYLE: Record<FlagSeverity, { label: string; className: string }> = {
   elevated: { label: "Elevated", className: "text-ink" },
   info: { label: "Note", className: "text-muted" },
 };
-
-function GlossaryTerm({
-  term,
-  definition,
-  interpretation,
-}: {
-  term: string;
-  definition: string;
-  interpretation?: string;
-}) {
-  return (
-    <InfoTooltip definition={definition} interpretation={interpretation} align="left">
-      <span className="cursor-help">
-        {term}
-        <sup className="ml-0.5 text-[0.6rem] text-muted/70">ⓘ</sup>
-      </span>
-    </InfoTooltip>
-  );
-}
 
 function BreakdownList({ title, slices, testId }: { title: string; slices: Slice[]; testId: string }) {
   return (
