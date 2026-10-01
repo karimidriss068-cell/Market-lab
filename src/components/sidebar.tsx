@@ -38,6 +38,25 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
   );
 }
 
+// Author credit, pinned to the bottom of both the desktop sidebar and the
+// mobile drawer so it's visible wherever someone lands, without competing
+// with the primary nav above it.
+function AuthorCredit() {
+  return (
+    <div className="border-t border-white/10 px-4 py-4 text-xs text-muted">
+      Built by{" "}
+      <a
+        href="https://github.com/karimidriss068-cell"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-ink hover:underline"
+      >
+        Karim Idriss
+      </a>
+    </div>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -50,6 +69,7 @@ export function Sidebar() {
           <span className="font-serif text-lg tracking-tight text-white">Market Lab</span>
         </div>
         <NavLinks pathname={pathname} />
+        <AuthorCredit />
       </aside>
 
       {/* Mobile: a top bar with a hamburger that opens an off-canvas drawer,
@@ -87,6 +107,7 @@ export function Sidebar() {
               </button>
             </div>
             <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
+            <AuthorCredit />
           </aside>
         </div>
       )}
