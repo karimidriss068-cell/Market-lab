@@ -44,8 +44,8 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop: fixed column, always visible from md up. */}
-      <aside className="hidden h-screen w-56 shrink-0 flex-col border-r border-white/10 bg-panel md:flex">
+      {/* Desktop: sticky column, always visible from md up (stays in view while the page scrolls). */}
+      <aside className="hidden h-screen w-56 shrink-0 flex-col self-start border-r border-white/10 bg-panel md:sticky md:top-0 md:flex">
         <div className="px-4 py-5">
           <span className="font-serif text-lg tracking-tight text-white">Market Lab</span>
         </div>

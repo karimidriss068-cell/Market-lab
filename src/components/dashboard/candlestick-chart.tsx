@@ -86,6 +86,12 @@ export function CandlestickChart({
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: "#7C8AA0", // muted
+        // The library's default pane divider is a bright #E0E3EB bar, which was the
+        // one off-palette colour on the page. Match the grid/border treatment instead.
+        panes: {
+          separatorColor: "rgba(255, 255, 255, 0.15)",
+          separatorHoverColor: "rgba(255, 255, 255, 0.3)",
+        },
       },
       grid: {
         vertLines: { color: "rgba(255, 255, 255, 0.06)" },
